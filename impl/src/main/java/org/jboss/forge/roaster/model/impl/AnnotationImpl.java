@@ -543,14 +543,8 @@ public class AnnotationImpl<O extends JavaSource<O>, T> implements AnnotationSou
       {
          String value = this.getLiteralValue();
          AnnotationImpl<O, T> newAnnotation = new AnnotationImpl<>(parent, type);
-         if (getOrigin().getImport(getQualifiedName()) != null)
-         {
-            newAnnotation.setName(getName());
-         }
-         else
-         {
-            newAnnotation.setName(getQualifiedName());
-         }
+         // Keep the source spelling, not the binary name of a nested annotation.
+         newAnnotation.setName(annotation.getTypeName().getFullyQualifiedName());
          replace(annotation, newAnnotation.annotation);
          annotation = newAnnotation.annotation;
 

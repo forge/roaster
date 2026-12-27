@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jdt.core.compiler.IProblem;
 import org.eclipse.jdt.core.dom.ASTNode;
+import org.eclipse.jdt.core.dom.AbstractTypeDeclaration;
 import org.eclipse.jdt.core.dom.AnnotationTypeDeclaration;
 import org.eclipse.jdt.core.dom.CompilationUnit;
 import org.eclipse.jdt.core.dom.EnumDeclaration;
@@ -420,6 +421,23 @@ public abstract class JavaSourceImpl<O extends JavaSource<O>> implements JavaSou
       if (Types.isQualified(result))
       {
          return result;
+      }
+
+      // Member types shadow imports. Search direct declarations from the innermost scope out.
+      JavaSource<?> scope = this;
+      while (scope instanceof JavaSourceImpl<?> source
+               && source.getDeclaration() instanceof AbstractTypeDeclaration typeDeclaration)
+      {
+         for (Object member : typeDeclaration.bodyDeclarations())
+         {
+            if (member instanceof AbstractTypeDeclaration nested && nested.getName().getIdentifier().equals(result))
+            {
+               return scope.getQualifiedName() + "$" + result;
+            }
+         }
+         if (scope == scope.getEnclosingType())
+            break;
+         scope = scope.getEnclosingType();
       }
 
       // java lang types are implicitly imported and we don't allow a duplicate simple name in another package
