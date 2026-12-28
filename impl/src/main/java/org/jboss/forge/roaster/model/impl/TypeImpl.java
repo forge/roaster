@@ -189,7 +189,7 @@ public class TypeImpl<O extends JavaType<O>> implements Type<O>
    @Override
    public String getSimpleName()
    {
-      return Types.toSimpleName(getQualifiedName());
+      return Types.toSimpleName(Types.stripArray(getName()));
    }
 
    @Override

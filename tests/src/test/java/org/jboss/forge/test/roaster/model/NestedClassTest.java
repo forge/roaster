@@ -27,6 +27,50 @@ public class NestedClassTest
 {
 
    @Test
+   public void testResolveNestedTypesInEnclosingScopes()
+   {
+      JavaClassSource outer = Roaster.parse(JavaClassSource.class, """
+               package example;
+               class Catalog {
+                  static class Base {}
+                  interface Entry {}
+                  static class Item extends Base implements Entry {
+                     class Value {}
+                     Value value;
+                     Value copy(Value input) { return input; }
+                  }
+               }
+               """);
+      JavaClassSource item = (JavaClassSource) outer.getNestedType("Item");
+      String valueName = "example.Catalog$Item$Value";
+
+      assertEquals("example.Catalog$Base", item.getSuperType());
+      assertEquals("example.Catalog$Entry", item.getInterfaces().get(0));
+      assertEquals(valueName, item.getField("value").getType().getQualifiedNameWithGenerics());
+      assertEquals("Value", item.getField("value").getType().getSimpleName());
+      assertEquals(valueName, item.getMethods().get(0).getReturnType().getQualifiedName());
+      assertEquals(valueName, item.getMethods().get(0).getParameters().get(0).getType().getQualifiedName());
+   }
+
+   @Test
+   public void testResolveNearestNestedTypeBeforeImports()
+   {
+      JavaClassSource outer = Roaster.parse(JavaClassSource.class, """
+               package example;
+               import java.util.Date;
+               class Container {
+                  class Date {}
+                  class Child {
+                     class Date {}
+                  }
+               }
+               """);
+      assertEquals("example.Container$Date", outer.resolveType("Date"));
+      assertEquals("example.Container$Child$Date", outer.getNestedType("Child").resolveType("Date"));
+      assertEquals("java.util.Date", outer.resolveType("java.util.Date"));
+   }
+
+   @Test
    public void testImportNestedClass()
    {
       JavaClassSource javaClass = Roaster.create(JavaClassSource.class);

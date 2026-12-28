@@ -1,6 +1,5 @@
 package org.jboss.forge.roaster.model.impl;
 
-import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jdt.core.dom.ASTNode;
 import org.eclipse.jdt.core.dom.AbstractTypeDeclaration;
 import org.eclipse.jdt.core.dom.BodyDeclaration;
@@ -50,24 +49,7 @@ public abstract class AbstractInterfaceCapableJavaSource<O extends JavaSource<O>
          String rawName = Types.stripGenerics(name);
          if (Types.isSimpleName(rawName))
          {
-            String pkg;
-            Import imprt = getImport(rawName);
-            if (imprt == null)
-            {
-               imprt = getImport(resolveType(rawName));
-            }
-            if (imprt != null)
-            {
-               pkg = imprt.getPackage();
-            }
-            else
-            {
-               pkg = this.getPackage();
-            }
-            if (!StringUtils.isEmpty(pkg))
-            {
-               name = pkg + "." + name;
-            }
+            name = resolveType(rawName) + Types.getGenerics(name);
          }
          result.add(name);
       }

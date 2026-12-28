@@ -54,7 +54,7 @@ public class JavaAnnotationTest
       AnnotationElementSource value = javaAnnotation.getAnnotationElement("value");
       assertTrue(javaAnnotation.hasAnnotationElement(value));
       assertEquals("value", value.getName());
-      assertEquals("org.jboss.forge.grammar.java.MockNestedJavaAnnotationType",
+      assertEquals("org.jboss.forge.grammar.java.MockJavaAnnotationType$MockNestedJavaAnnotationType",
                value.getType().getQualifiedName());
       AnnotationSource<JavaAnnotationSource> valueDefaultValueAnnotation = value.getDefaultValue().getAnnotation();
       assertEquals("MockNestedJavaAnnotationType",
